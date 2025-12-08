@@ -1,0 +1,17 @@
+version: "3.8"
+
+services:
+  db:
+    image: postgres:16
+    restart: always
+    ports:
+      - "5432:5432"         # Expose le port PostgreSQL localement
+    environment:
+      POSTGRES_USER : "root"   # Mot de passe pour l'utilisateur root
+      POSTGRES_DB: "medico_db"                 # Nom de la base de données à créer
+      POSTGRES_PASSWORD: "root"              # Mot de passe pour l'utilisateur app_user
+    volumes:
+      - postgres_data:/var/lib/postgresql/data     # Persistance des données PostgreSQL
+
+volumes:
+  postgres_data:  # Cela persistera les données PostgreSQL
