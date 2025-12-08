@@ -1,65 +1,182 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useState } from "react";
+
+type Patient = {
+  id: number;
+  nom: string;
+  prenom: string;
+  dateNaissance: string;
+};
+
+type Analyse = {
+  id: number;
+  patientId: number;
+  nomAnalyse: string;
+  fichier?: File | null;
+};
+
+export default function Page() {
+  const [patients, setPatients] = useState<Patient[]>([]);
+  const [analyses, setAnalyses] = useState<Analyse[]>([]);
+
+  // Form states
+  const [nom, setNom] = useState("");
+  const [prenom, setPrenom] = useState("");
+  const [dateNaissance, setDateNaissance] = useState("");
+
+  const [selectedPatient, setSelectedPatient] = useState<number | null>(null);
+  const [nomAnalyse, setNomAnalyse] = useState("");
+
+  const addPatient = () => {
+    if (!nom || !prenom || !dateNaissance) return alert("Champs incomplets");
+
+    const newPatient: Patient = {
+      id: Date.now(),
+      nom,
+      prenom,
+      dateNaissance,
+    };
+
+    setPatients([...patients, newPatient]);
+
+    setNom("");
+    setPrenom("");
+    setDateNaissance("");
+  };
+
+  const addAnalyse = () => {
+    if (!selectedPatient || !nomAnalyse) return alert("Champs incomplets");
+
+    const nouvelleAnalyse: Analyse = {
+      id: Date.now(),
+      patientId: selectedPatient,
+      nomAnalyse,
+      fichier: null,
+    };
+
+    setAnalyses([...analyses, nouvelleAnalyse]);
+    setNomAnalyse("");
+  };
+
+  const uploadResult = (analyseId: number, file: File) => {
+    setAnalyses((prev) =>
+      prev.map((a) =>
+        a.id === analyseId ? { ...a, fichier: file } : a
+      )
+    );
+  };
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="p-8 max-w-4xl mx-auto">
+      <h1 className="text-3xl font-bold mb-6">Interface Laboratoire</h1>
+
+      {/* SECTION 1 : AJOUT PATIENT */}
+      <section className="mb-10 p-4 border rounded">
+        <h2 className="text-xl font-semibold mb-4">Ajouter un patient</h2>
+
+        <div className="grid grid-cols-3 gap-3">
+          <input
+            type="text"
+            placeholder="Nom"
+            className="border p-2 rounded"
+            value={nom}
+            onChange={(e) => setNom(e.target.value)}
+          />
+
+          <input
+            type="text"
+            placeholder="Prénom"
+            className="border p-2 rounded"
+            value={prenom}
+            onChange={(e) => setPrenom(e.target.value)}
+          />
+
+          <input
+            type="date"
+            className="border p-2 rounded"
+            value={dateNaissance}
+            onChange={(e) => setDateNaissance(e.target.value)}
+          />
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+
+        <button
+          onClick={addPatient}
+          className="mt-4 bg-blue-600 text-white px-4 py-2 rounded"
+        >
+          Ajouter le patient
+        </button>
+      </section>
+
+      {/* SECTION 2 : PRÉPARATION ANALYSES */}
+      <section className="mb-10 p-4 border rounded">
+        <h2 className="text-xl font-semibold mb-4">Préparer les analyses</h2>
+
+        <select
+          className="border p-2 rounded mb-3 w-full"
+          onChange={(e) => setSelectedPatient(Number(e.target.value))}
+        >
+          <option value="">Sélectionner un patient</option>
+          {patients.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.nom} {p.prenom}
+            </option>
+          ))}
+        </select>
+
+        <div className="flex gap-3">
+          <input
+            type="text"
+            placeholder="Nom de l'analyse (ex : Hémogramme)"
+            className="border p-2 rounded w-full"
+            value={nomAnalyse}
+            onChange={(e) => setNomAnalyse(e.target.value)}
+          />
+
+          <button
+            onClick={addAnalyse}
+            className="bg-green-600 text-white px-4 py-2 rounded"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+            Ajouter
+          </button>
         </div>
-      </main>
+      </section>
+
+      {/* SECTION 3 : UPLOAD RESULTATS */}
+      <section className="p-4 border rounded">
+        <h2 className="text-xl font-semibold mb-4">Uploader les résultats</h2>
+
+        {analyses.length === 0 && <p>Aucune analyse créée.</p>}
+
+        {analyses.map((a) => {
+          const patient = patients.find((p) => p.id === a.patientId);
+
+          return (
+            <div key={a.id} className="mb-4 p-3 border rounded">
+              <p>
+                <strong>Patient :</strong> {patient?.nom} {patient?.prenom}
+              </p>
+              <p>
+                <strong>Analyse :</strong> {a.nomAnalyse}
+              </p>
+
+              <input
+                type="file"
+                className="mt-2"
+                onChange={(e) =>
+                  e.target.files && uploadResult(a.id, e.target.files[0])
+                }
+              />
+
+              {a.fichier && (
+                <p className="text-green-600 mt-2">
+                  Fichier : {a.fichier.name} ✔
+                </p>
+              )}
+            </div>
+          );
+        })}
+      </section>
     </div>
   );
 }
